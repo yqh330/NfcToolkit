@@ -1,20 +1,24 @@
-# NFC Toolkit
+# NFC Toolkit｜安卓 NFC 工具箱
 
-Android NFC utility built with Java.
+一款面向普通 NFC/NDEF 标签的 Android 工具，采用 Java 编写。
 
-## Features
-- Read NFC tag UID, technology list and NDEF records.
-- Read and write NDEF text / URI records.
-- Copy NDEF messages to another writable NDEF tag.
-- Keep a local history of recent scans.
-- HCE demo card using a custom test AID (`F0010203040506`).
+## 功能
+- **标签扫描**：读取标签 UID（设备允许时）、技术类型、NDEF 支持状态、可写状态和容量。
+- **内容读取**：解析 NDEF 文本、URI，并显示其他记录的类型信息。
+- **内容写入**：向可写 NDEF 标签写入文本或 URI；对支持 NDEF 格式化的空白标签尝试格式化后写入。
+- **NDEF 复制**：将上次读取到的 NDEF 消息写入另一张可写标签。
+- **标签记录**：最近 50 条扫描记录保存在本机，可查看、复制结果或清空。
+- **HCE 演示卡**：提供自定义测试 AID `F0010203040506` 的基础 APDU 响应。
+- **界面**：卡片式布局、设备 NFC 状态、写入提示和操作反馈。
 
-## Safety and compatibility
-This app does not bypass access controls, derive MIFARE keys, or clone payment, transit, or real access-control credentials. UID values are generally read-only and cannot be copied to another tag. The HCE feature is a custom demonstration card only; it is not a replacement for a real building-access credential.
+## 重要限制
+- UID 通常由芯片决定且只读，不能通过 NDEF 写入复制。
+- 只能复制 NDEF 数据，不等于克隆芯片；不破解 MIFARE 密钥、不绕过访问控制，也不复制银行卡、交通卡或真实门禁凭证。
+- HCE 仅是自定义 AID 演示服务，不是任何真实门禁/支付卡的模拟器。要测试 HCE，需要另一台支持 NFC 的读卡设备或测试读卡器。
+- 是否能读写取决于标签芯片、格式、锁定状态、容量和手机 NFC 硬件；非 NDEF 标签可能无法读取其受保护内容。
+- 扫描记录保存在应用本机私有存储中；卸载应用或清除应用数据会删除记录。
 
-Writing requires a writable NDEF-compatible tag. HCE requires Android Host Card Emulation support and NFC hardware.
+## 构建 APK
+推送到 `main` 分支会自动触发 GitHub Actions。也可以打开 **Actions → Android Debug APK → Run workflow** 手动构建。完成后进入对应运行记录，在 **Artifacts** 下载 `app-debug` ZIP，解压后安装 `app-debug.apk`。
 
-## Build
-Push to GitHub and open **Actions → Android Debug APK → Run workflow** (or push to the main branch). Download the `app-debug` artifact from the completed workflow run.
-
-The APK is a debug build. Review the source and permissions before installing.
+当前产物为 debug APK。首次安装时，Android 可能要求允许该来源安装应用。
