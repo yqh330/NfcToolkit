@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NFC Toolkit</string>
+    <string name="hce_description">自定义 NFC 演示卡</string>
+    <string name="hce_group_description">仅用于自定义 AID 测试</string>
+</resources>
