@@ -113,6 +113,12 @@ public class MainActivity extends Activity {
         if (intent == null) return;
         Tag tag = intent.getParcelableExtra(NfcAdapter.EXTRA_TAG);
         if (tag == null) return;
+        if (lastWrite != null) {
+            NdefMessage message = lastWrite;
+            lastWrite = null;
+            writeToDiscoveredTag(tag, message);
+            return;
+        }
         StringBuilder info = new StringBuilder();
         info.append("UID: ").append(toHex(tag.getId())).append("\n");
         info.append("技术类型: ").append(Arrays.toString(tag.getTechList())).append("\n");
@@ -179,12 +185,39 @@ public class MainActivity extends Activity {
 
     private void writeMessage(NdefMessage message) {
         if (message == null) { toast("没有可复制的 NDEF 内容"); return; }
-        // Tag is received through the most recent NFC intent; Android dispatches it to this activity.
-        toast("请将目标标签贴近手机；检测到目标标签后再次点击写入按钮。");
-        pendingCopy = message;
         lastWrite = message;
+        toast("请将目标标签贴近手机，检测到标签后会自动写入。");
     }
     private NdefMessage lastWrite;
+
+    private void writeToDiscoveredTag(Tag tag, NdefMessage message) {
+        Ndef ndef = Ndef.get(tag);
+        try {
+            if (ndef != null) {
+                ndef.connect();
+                if (!ndef.isWritable()) { toast("此标签不可写"); return; }
+                if (ndef.getMaxSize() < message.toByteArray().length) {
+                    toast("标签容量不足"); return;
+                }
+                ndef.writeNdefMessage(message);
+                toast("NDEF 写入成功");
+                ndef.close();
+                return;
+            }
+            NdefFormatable formatable = NdefFormatable.get(tag);
+            if (formatable != null) {
+                formatable.connect();
+                formatable.format(message);
+                formatable.close();
+                toast("标签格式化并写入成功");
+            } else {
+                toast("此标签不支持 NDEF 写入");
+            }
+        } catch (Exception e) {
+            toast("写入失败: " + e.getMessage());
+            try { if (ndef != null) ndef.close(); } catch (Exception ignored) { }
+        }
+    }
 
     private void showHistory() {
         if (history.isEmpty()) { show("暂无读取历史。"); return; }
